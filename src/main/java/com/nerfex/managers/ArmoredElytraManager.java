@@ -263,8 +263,8 @@ public class ArmoredElytraManager {
                 double y = center.getY() + Math.cos(ticks * 0.06 + point) * 0.15;
 
                 // Purple/magenta particles for elytra wings
-                world.spawnParticle(Particle.DRAGON_BREATH, x, y, z, 1, 0, 0, 0, 0);
-                world.spawnParticle(Particle.GLOW, x, y, z, 1, 0, 0, 0, 0);
+                world.spawnParticle(Particle.SOUL_FIRE_FLAME, x, y, z, 1, 0, 0, 0, 0);
+                world.spawnParticle(Particle.ENCHANT, x, y, z, 1, 0, 0, 0, 0);
             }
         }
 
@@ -272,7 +272,7 @@ public class ArmoredElytraManager {
         if (ticks % 5 == 0) {
             double rx = center.getX() + (Math.random() - 0.5) * 1.2;
             double rz = center.getZ() + (Math.random() - 0.5) * 1.2;
-            world.spawnParticle(Particle.GLOW_SQUID_INK, rx, center.getY(), rz, 1, 0, 0.3, 0, 0.01);
+            world.spawnParticle(Particle.SOUL_FIRE_FLAME, rx, center.getY(), rz, 1, 0, 0.3, 0, 0.01);
         }
 
         // Wing flap sounds
@@ -346,7 +346,7 @@ public class ArmoredElytraManager {
                 case 0 -> // Diamond - cyan/white
                     world.spawnParticle(Particle.END_ROD, x, y, z, 1, 0, 0, 0, 0);
                 case 1 -> // Elytra - purple
-                    world.spawnParticle(Particle.DRAGON_BREATH, x, y, z, 1, 0, 0, 0, 0);
+                    world.spawnParticle(Particle.SOUL_FIRE_FLAME, x, y, z, 1, 0, 0, 0, 0);
                 default -> // Netherite - dark crimson
                     world.spawnParticle(Particle.SOUL_FIRE_FLAME, x, y, z, 1, 0, 0, 0, 0);
             }
@@ -354,7 +354,7 @@ public class ArmoredElytraManager {
 
         // Central convergence point - intensifying energy
         world.spawnParticle(Particle.END_ROD, center, (int) (3 + intensity * 10), 0.2, 0.2, 0.2, 0.05);
-        world.spawnParticle(Particle.GLOW, center, (int) (2 + intensity * 8), 0.15, 0.15, 0.15, 0);
+        world.spawnParticle(Particle.ENCHANT, center, (int) (2 + intensity * 8), 0.15, 0.15, 0.15, 0);
 
         // Gold sparkles for legendary status
         if (ticks % 3 == 0) {
@@ -410,8 +410,7 @@ public class ArmoredElytraManager {
                         world.spawnParticle(Particle.EXPLOSION, dropLoc, 3);
                         world.spawnParticle(Particle.WAX_ON, dropLoc, 30, 0.4, 0.4, 0.4, 0.15);
                         world.spawnParticle(Particle.END_ROD, dropLoc, 40, 0.5, 0.5, 0.5, 0.3);
-                        world.spawnParticle(Particle.DRAGON_BREATH, dropLoc, 40, 0.5, 0.5, 0.5, 0.2);
-                        world.spawnParticle(Particle.SOUL_FIRE_FLAME, dropLoc, 40, 0.5, 0.5, 0.5, 0.2);
+                        world.spawnParticle(Particle.SOUL_FIRE_FLAME, dropLoc, 80, 0.5, 0.5, 0.5, 0.2);
 
                         // Completion sound - the final hammer strike
                         world.playSound(dropLoc, Sound.BLOCK_ANVIL_USE, 1.2f, 0.8f);
@@ -422,7 +421,7 @@ public class ArmoredElytraManager {
                         // Divine transformation
                         world.spawnParticle(Particle.TOTEM_OF_UNDYING, dropLoc, 80, 0.8, 0.8, 0.8, 0.3);
                         world.spawnParticle(Particle.END_ROD, dropLoc, 50, 0.6, 0.6, 0.6, 0.2);
-                        world.spawnParticle(Particle.GLOW, dropLoc, 30, 0.5, 0.5, 0.5, 0.1);
+                        world.spawnParticle(Particle.ENCHANT, dropLoc, 30, 0.5, 0.5, 0.5, 0.1);
 
                         // Mystical sounds
                         world.playSound(dropLoc, Sound.ENTITY_ENDER_DRAGON_GROWL, 0.5f, 1.8f);
@@ -446,7 +445,7 @@ public class ArmoredElytraManager {
                     case 3 -> {
                         // Lingering aura - showing it's special
                         world.spawnParticle(Particle.END_ROD, dropLoc, 25, 0.5, 0.5, 0.5, 0.08);
-                        world.spawnParticle(Particle.GLOW, dropLoc, 20, 0.4, 0.4, 0.4, 0.05);
+                        world.spawnParticle(Particle.ENCHANT, dropLoc, 20, 0.4, 0.4, 0.4, 0.05);
                         world.spawnParticle(Particle.ENCHANT, dropLoc, 15, 0.6, 0.6, 0.6, 1.5);
 
                         world.playSound(dropLoc, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.8f, 1.3f);
@@ -454,7 +453,7 @@ public class ArmoredElytraManager {
                     }
                     case 4 -> {
                         // Final whisper - ambient ending
-                        world.spawnParticle(Particle.GLOW, dropLoc, 15, 0.4, 0.4, 0.4, 0.02);
+                        world.spawnParticle(Particle.ENCHANT, dropLoc, 15, 0.4, 0.4, 0.4, 0.02);
                         world.spawnParticle(Particle.ENCHANT, dropLoc, 10, 0.5, 0.5, 0.5, 1);
 
                         world.playSound(dropLoc, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5f, 0.8f);
