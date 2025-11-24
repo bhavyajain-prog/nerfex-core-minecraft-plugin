@@ -1,11 +1,13 @@
 package com.nerfex;
 
 import com.nerfex.commands.GiveArmoredElytraCommand;
+import com.nerfex.commands.GiveRecipeBookCommand;
 import com.nerfex.commands.TabMenuCommand;
 import com.nerfex.listeners.ArmoredElytraHintListener;
 import com.nerfex.listeners.PlayerListener;
 import com.nerfex.listeners.SmithingTableListener;
 import com.nerfex.managers.ArmoredElytraManager;
+import com.nerfex.managers.RecipeBookManager;
 import com.nerfex.managers.TabManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -14,6 +16,7 @@ public class NerfexCore extends JavaPlugin {
     private static NerfexCore instance;
     private TabManager tabManager;
     private ArmoredElytraManager armoredElytraManager;
+    private RecipeBookManager recipeBookManager;
 
     @Override
     public void onEnable() {
@@ -25,6 +28,7 @@ public class NerfexCore extends JavaPlugin {
         // Initialize managers
         tabManager = new TabManager(this);
         armoredElytraManager = new ArmoredElytraManager(this);
+        recipeBookManager = new RecipeBookManager(this);
 
         // Register listeners
         getServer().getPluginManager().registerEvents(new PlayerListener(this), this);
@@ -44,6 +48,10 @@ public class NerfexCore extends JavaPlugin {
         var giveArmoredElytraCommand = getCommand("givearmoredelytra");
         if (giveArmoredElytraCommand != null) {
             giveArmoredElytraCommand.setExecutor(new GiveArmoredElytraCommand(this, armoredElytraManager));
+        }
+        var giveRecipeBookCommand = getCommand("giverecipebook");
+        if (giveRecipeBookCommand != null) {
+            giveRecipeBookCommand.setExecutor(new GiveRecipeBookCommand(this));
         }
 
         // Start tab update task
@@ -65,6 +73,11 @@ public class NerfexCore extends JavaPlugin {
             armoredElytraManager.shutdown();
         }
 
+        // Unregister recipes
+        if (recipeBookManager != null) {
+            recipeBookManager.unregisterRecipe();
+        }
+
         getLogger().info("NerfexCore has been disabled!");
     }
 
@@ -78,6 +91,10 @@ public class NerfexCore extends JavaPlugin {
 
     public ArmoredElytraManager getArmoredElytraManager() {
         return armoredElytraManager;
+    }
+
+    public RecipeBookManager getRecipeBookManager() {
+        return recipeBookManager;
     }
 
     public void reloadPlugin() {

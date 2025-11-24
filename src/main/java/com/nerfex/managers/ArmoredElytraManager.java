@@ -46,21 +46,24 @@ public class ArmoredElytraManager {
         ItemMeta meta = armoredElytra.getItemMeta();
 
         if (meta != null) {
-            // Set name
-            meta.setDisplayName(ChatColor.GOLD + "" + ChatColor.BOLD + "Armored Elytra");
+            // Set name - Light Purple (Mythic rarity color in Minecraft)
+            meta.setDisplayName(ChatColor.LIGHT_PURPLE + "" + ChatColor.BOLD + "Armored Elytra");
 
-            // Set lore
+            // Set lore - Clean and minimal
             List<String> lore = new ArrayList<>();
             lore.add(ChatColor.DARK_PURPLE + "Armored Elytra");
-            lore.add(ChatColor.GRAY + "A fusion of protection and flight");
-            lore.add("");
-            lore.add(ChatColor.BLUE + "✦ Elytra + Netherite Protection");
-            lore.add(ChatColor.RED + "⚠ Curse of Vanishing (Permanent)");
-            lore.add(ChatColor.RED + "⚠ Cannot be further enchanted");
+            lore.add(ChatColor.DARK_GRAY + "A legendary fusion of freedom and protection");
             meta.setLore(lore);
 
             // Add custom model data for resource pack support
             meta.setCustomModelData(1);
+
+            // Hide all attribute modifiers and enchantments in lore (we'll show them via
+            // tooltip flags)
+            meta.addItemFlags(
+                    org.bukkit.inventory.ItemFlag.HIDE_UNBREAKABLE,
+                    org.bukkit.inventory.ItemFlag.HIDE_DESTROYS,
+                    org.bukkit.inventory.ItemFlag.HIDE_PLACED_ON);
 
             // Combine enchantments from both items
             Map<Enchantment, Integer> combinedEnchants = new HashMap<>();
@@ -115,7 +118,7 @@ public class ArmoredElytraManager {
             // +1 Knockback Resistance
             AttributeModifier knockbackModifier = new AttributeModifier(
                     NamespacedKey.minecraft("knockback_resistance"),
-                    1.0,
+                    0.1,
                     AttributeModifier.Operation.ADD_NUMBER,
                     EquipmentSlotGroup.CHEST);
             meta.addAttributeModifier(Attribute.GENERIC_KNOCKBACK_RESISTANCE, knockbackModifier);
@@ -157,10 +160,21 @@ public class ArmoredElytraManager {
         // Cancel existing tasks if any
         cancelTasks(loc);
 
-        // Enhanced particle animation task
+        World world = loc.getWorld();
+        if (world == null)
+            return;
+
+        Location center = loc.clone().add(0.5, 1.2, 0.5);
+
+        // Initial forging start sound and effect
+        world.playSound(center, Sound.BLOCK_ANVIL_PLACE, 1.0f, 0.8f);
+        world.playSound(center, Sound.ITEM_FIRECHARGE_USE, 0.7f, 0.5f);
+        world.spawnParticle(Particle.EXPLOSION, center, 1);
+        world.spawnParticle(Particle.SMOKE, center, 20, 0.3, 0.3, 0.3, 0.05);
+
+        // Epic multi-stage forging animation
         BukkitTask particleTask = new BukkitRunnable() {
             int ticks = 0;
-            final double goldenRatio = 1.618033988749;
 
             @Override
             public void run() {
@@ -175,55 +189,29 @@ public class ArmoredElytraManager {
                     return;
                 }
 
-                Location center = loc.clone().add(0.5, 1.2, 0.5);
-                double progress = elapsedTicks > 0 ? Math.min(1.0, (double) (ticks + elapsedTicks) / forgingTime) : 0.0;
+                double progress = elapsedTicks > 0 ? Math.min(1.0, (double) (ticks + elapsedTicks) / forgingTime)
+                        : (double) ticks / forgingTime;
 
-                // Multi-layer spiral effect using golden ratio
-                for (int layer = 0; layer < 2; layer++) {
-                    double angle = (ticks * 0.15 * goldenRatio + layer * Math.PI) % (2 * Math.PI);
-                    double radius = 0.6 - (layer * 0.2);
-                    double x = center.getX() + radius * Math.cos(angle);
-                    double z = center.getZ() + radius * Math.sin(angle);
-                    double y = center.getY() + (Math.sin(ticks * 0.08) * 0.25);
-
-                    // Main spiral particles
-                    world.spawnParticle(Particle.FLAME, x, y, z, 1, 0, 0, 0, 0);
-                    world.spawnParticle(Particle.SOUL_FIRE_FLAME, x, y + 0.1, z, 1, 0, 0, 0, 0);
+                // === STAGE 1: Diamond Foundation (0-25%) - Cyan/Blue/White ===
+                if (progress < 0.25) {
+                    stageDiamondFoundation(world, center, ticks);
+                }
+                // === STAGE 2: Elytra Integration (25-50%) - Purple/White/Light Blue ===
+                else if (progress < 0.50) {
+                    stageElytraIntegration(world, center, ticks);
+                }
+                // === STAGE 3: Netherite Fusion (50-75%) - Dark Red/Gray/Black ===
+                else if (progress < 0.75) {
+                    stageNetheriteFusion(world, center, ticks);
+                }
+                // === STAGE 4: Final Convergence (75-100%) - Gold/Rainbow/Epic ===
+                else {
+                    stageFinalConvergence(world, center, ticks, progress);
                 }
 
-                // Enchantment effect
-                world.spawnParticle(Particle.ENCHANT, center, 4, 0.35, 0.35, 0.35, 1);
-
-                // Floating sparkles
-                if (ticks % 3 == 0) {
-                    double sparkleX = center.getX() + (Math.random() - 0.5) * 0.8;
-                    double sparkleZ = center.getZ() + (Math.random() - 0.5) * 0.8;
-                    double sparkleY = center.getY() + Math.random() * 0.6;
-                    world.spawnParticle(Particle.END_ROD, sparkleX, sparkleY, sparkleZ, 1, 0, 0.05, 0, 0);
-                }
-
-                // Progress-based effects (every 25% completion)
-                int progressPercentage = (int) (progress * 100);
-                if (progressPercentage > 0 && progressPercentage % 25 == 0 && ticks % 10 == 0) {
-                    world.spawnParticle(Particle.FIREWORK, center, 15, 0.4, 0.4, 0.4, 0.1);
-                }
-
-                // Near completion effect (last 20%)
-                if (progress > 0.8) {
-                    world.spawnParticle(Particle.TOTEM_OF_UNDYING, center, 2, 0.3, 0.3, 0.3, 0.05);
-                    if (ticks % 20 == 0) {
-                        world.playSound(center, Sound.BLOCK_ANVIL_USE, 0.3f, 1.5f + (float) progress * 0.5f);
-                    }
-                }
-
-                // Periodic sound for immersion
-                if (ticks % 40 == 0) {
-                    world.playSound(center, Sound.BLOCK_FIRE_AMBIENT, 0.4f, 0.8f);
-                }
-
-                ticks += 2; // Run every 2 ticks for smoother animation
+                ticks++;
             }
-        }.runTaskTimer(plugin, 0L, 2L);
+        }.runTaskTimer(plugin, 0L, 1L);
         particleTasks.put(loc, particleTask);
 
         // Completion task
@@ -234,6 +222,162 @@ public class ArmoredElytraManager {
             }
         }.runTaskLater(plugin, remainingTicks);
         completionTasks.put(loc, completionTask);
+    }
+
+    // === STAGE 1: Diamond Foundation (0-25%) ===
+    private void stageDiamondFoundation(World world, Location center, int ticks) {
+        // Diamond crystallization - geometric patterns
+        for (int i = 0; i < 4; i++) {
+            double angle = (ticks * 0.1 + i * Math.PI / 2) % (2 * Math.PI);
+            double radius = 0.8;
+            double x = center.getX() + radius * Math.cos(angle);
+            double z = center.getZ() + radius * Math.sin(angle);
+            double y = center.getY() + Math.sin(ticks * 0.05) * 0.2;
+
+            // Cyan diamond particles (main)
+            world.spawnParticle(Particle.END_ROD, x, y, z, 1, 0, 0, 0, 0);
+            world.spawnParticle(Particle.WAX_OFF, x, y, z, 2, 0.1, 0.1, 0.1, 0);
+        }
+
+        // Central diamond core pulse
+        if (ticks % 8 == 0) {
+            world.spawnParticle(Particle.END_ROD, center, 12, 0.4, 0.4, 0.4, 0.02);
+            world.playSound(center, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.8f);
+        }
+
+        // Crystallization sound effect
+        if (ticks % 30 == 0) {
+            world.playSound(center, Sound.BLOCK_GLASS_BREAK, 0.3f, 1.5f);
+        }
+    }
+
+    // === STAGE 2: Elytra Integration (25-50%) ===
+    private void stageElytraIntegration(World world, Location center, int ticks) {
+        // Wing-like particle formations
+        for (int wing = 0; wing < 2; wing++) {
+            double wingOffset = (wing == 0) ? -1 : 1;
+            for (int point = 0; point < 3; point++) {
+                double wingAngle = Math.sin(ticks * 0.08) * 0.3;
+                double x = center.getX() + wingOffset * (0.6 + point * 0.2) * Math.cos(wingAngle);
+                double z = center.getZ() + (point * 0.3) * Math.sin(wingAngle);
+                double y = center.getY() + Math.cos(ticks * 0.06 + point) * 0.15;
+
+                // Purple/magenta particles for elytra wings
+                world.spawnParticle(Particle.DRAGON_BREATH, x, y, z, 1, 0, 0, 0, 0);
+                world.spawnParticle(Particle.GLOW, x, y, z, 1, 0, 0, 0, 0);
+            }
+        }
+
+        // Feather particles floating up
+        if (ticks % 5 == 0) {
+            double rx = center.getX() + (Math.random() - 0.5) * 1.2;
+            double rz = center.getZ() + (Math.random() - 0.5) * 1.2;
+            world.spawnParticle(Particle.GLOW_SQUID_INK, rx, center.getY(), rz, 1, 0, 0.3, 0, 0.01);
+        }
+
+        // Wing flap sounds
+        if (ticks % 25 == 0) {
+            world.playSound(center, Sound.ENTITY_PHANTOM_FLAP, 0.5f, 1.2f);
+            world.playSound(center, Sound.ENTITY_VEX_AMBIENT, 0.3f, 1.8f);
+        }
+
+        // Enchantment swirls
+        if (ticks % 3 == 0) {
+            world.spawnParticle(Particle.ENCHANT, center, 3, 0.6, 0.3, 0.6, 1);
+        }
+    }
+
+    // === STAGE 3: Netherite Fusion (50-75%) ===
+    private void stageNetheriteFusion(World world, Location center, int ticks) {
+        // Intense forging effects - anvil hammering simulation
+        double hammerPhase = Math.sin(ticks * 0.3);
+
+        // Netherite colors: dark gray, black, crimson
+        if (hammerPhase > 0.7) {
+            // "Hammer strike" moment
+            world.spawnParticle(Particle.LAVA, center, 8, 0.3, 0.1, 0.3, 0);
+            world.spawnParticle(Particle.LARGE_SMOKE, center, 15, 0.4, 0.2, 0.4, 0.05);
+            world.spawnParticle(Particle.SOUL_FIRE_FLAME, center, 6, 0.25, 0.25, 0.25, 0.02);
+
+            if (ticks % 15 == 0) {
+                world.playSound(center, Sound.BLOCK_ANVIL_USE, 0.8f, 0.7f + (float) Math.random() * 0.3f);
+                world.playSound(center, Sound.ENTITY_GENERIC_EXPLODE, 0.3f, 0.5f);
+            }
+        }
+
+        // Molten metal drips
+        if (ticks % 4 == 0) {
+            double rx = center.getX() + (Math.random() - 0.5) * 0.6;
+            double rz = center.getZ() + (Math.random() - 0.5) * 0.6;
+            world.spawnParticle(Particle.DRIPPING_LAVA, rx, center.getY() + 0.5, rz, 1, 0, 0, 0, 0);
+        }
+
+        // Ancient debris particles (blackish-brown)
+        for (int i = 0; i < 2; i++) {
+            double angle = (ticks * 0.2 + i * Math.PI) % (2 * Math.PI);
+            double x = center.getX() + 0.5 * Math.cos(angle);
+            double z = center.getZ() + 0.5 * Math.sin(angle);
+            world.spawnParticle(Particle.ASH, x, center.getY(), z, 2, 0.1, 0.1, 0.1, 0);
+            world.spawnParticle(Particle.CRIMSON_SPORE, x, center.getY() + 0.3, z, 1, 0, 0, 0, 0);
+        }
+
+        // Forging heat ambience
+        if (ticks % 20 == 0) {
+            world.playSound(center, Sound.BLOCK_FIRE_AMBIENT, 0.6f, 0.6f);
+            world.playSound(center, Sound.BLOCK_LAVA_POP, 0.4f, 0.8f);
+        }
+    }
+
+    // === STAGE 4: Final Convergence (75-100%) ===
+    private void stageFinalConvergence(World world, Location center, int ticks, double progress) {
+        // All three materials merging into one - spectacular finale building up
+        double intensity = (progress - 0.75) / 0.25; // 0 to 1 within this stage
+
+        // Triple helix representing three materials
+        for (int helix = 0; helix < 3; helix++) {
+            double angle = (ticks * 0.15 + helix * 2 * Math.PI / 3) % (2 * Math.PI);
+            double radius = 0.7 - (intensity * 0.2);
+            double x = center.getX() + radius * Math.cos(angle);
+            double z = center.getZ() + radius * Math.sin(angle);
+            double y = center.getY() + Math.sin(angle * 2) * 0.3;
+
+            // Each helix has its material color
+            switch (helix) {
+                case 0 -> // Diamond - cyan/white
+                    world.spawnParticle(Particle.END_ROD, x, y, z, 1, 0, 0, 0, 0);
+                case 1 -> // Elytra - purple
+                    world.spawnParticle(Particle.DRAGON_BREATH, x, y, z, 1, 0, 0, 0, 0);
+                default -> // Netherite - dark crimson
+                    world.spawnParticle(Particle.SOUL_FIRE_FLAME, x, y, z, 1, 0, 0, 0, 0);
+            }
+        }
+
+        // Central convergence point - intensifying energy
+        world.spawnParticle(Particle.END_ROD, center, (int) (3 + intensity * 10), 0.2, 0.2, 0.2, 0.05);
+        world.spawnParticle(Particle.GLOW, center, (int) (2 + intensity * 8), 0.15, 0.15, 0.15, 0);
+
+        // Gold sparkles for legendary status
+        if (ticks % 3 == 0) {
+            world.spawnParticle(Particle.WAX_ON, center, 3, 0.4, 0.4, 0.4, 0);
+        }
+
+        // Enchantment magic
+        if (ticks % 2 == 0) {
+            world.spawnParticle(Particle.ENCHANT, center, 5, 0.5 * intensity, 0.5 * intensity, 0.5 * intensity, 2);
+        }
+
+        // Building tension sounds
+        if (ticks % 20 == 0) {
+            float pitch = 0.8f + (float) intensity * 0.8f;
+            world.playSound(center, Sound.BLOCK_BEACON_AMBIENT, 0.5f * (float) intensity, pitch);
+            world.playSound(center, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.6f, pitch);
+        }
+
+        // Near completion warning
+        if (progress > 0.95 && ticks % 10 == 0) {
+            world.spawnParticle(Particle.TOTEM_OF_UNDYING, center, 5, 0.3, 0.3, 0.3, 0.1);
+            world.playSound(center, Sound.BLOCK_BELL_USE, 0.7f, 1.5f);
+        }
     }
 
     private void completeForging(Location loc) {
@@ -247,14 +391,9 @@ public class ArmoredElytraManager {
         if (world == null)
             return;
 
-        // Create the armored elytra
-        ItemStack armoredElytra = createArmoredElytra(process.getElytra(), process.getChestplate());
-
-        // Drop at the smithing table location
         Location dropLoc = loc.clone().add(0.5, 1.2, 0.5);
-        world.dropItem(dropLoc, armoredElytra);
 
-        // Enhanced success effects with multi-stage animation
+        // Epic completion sequence with proper sound design
         new BukkitRunnable() {
             int stage = 0;
 
@@ -267,26 +406,58 @@ public class ArmoredElytraManager {
 
                 switch (stage) {
                     case 0 -> {
-                        // Initial explosion burst
-                        world.spawnParticle(Particle.EXPLOSION, dropLoc, 1);
-                        world.spawnParticle(Particle.SOUL_FIRE_FLAME, dropLoc, 20, 0.3, 0.3, 0.3, 0.05);
-                        world.playSound(dropLoc, Sound.ENTITY_GENERIC_EXPLODE, 0.5f, 1.5f);
+                        // Convergence climax - all materials unite
+                        world.spawnParticle(Particle.EXPLOSION, dropLoc, 3);
+                        world.spawnParticle(Particle.WAX_ON, dropLoc, 30, 0.4, 0.4, 0.4, 0.15);
+                        world.spawnParticle(Particle.END_ROD, dropLoc, 40, 0.5, 0.5, 0.5, 0.3);
+                        world.spawnParticle(Particle.DRAGON_BREATH, dropLoc, 40, 0.5, 0.5, 0.5, 0.2);
+                        world.spawnParticle(Particle.SOUL_FIRE_FLAME, dropLoc, 40, 0.5, 0.5, 0.5, 0.2);
+
+                        // Completion sound - the final hammer strike
+                        world.playSound(dropLoc, Sound.BLOCK_ANVIL_USE, 1.2f, 0.8f);
+                        world.playSound(dropLoc, Sound.ENTITY_GENERIC_EXPLODE, 0.7f, 1.2f);
+                        world.playSound(dropLoc, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.4f, 1.5f);
                     }
                     case 1 -> {
-                        // Totem burst
-                        world.spawnParticle(Particle.TOTEM_OF_UNDYING, dropLoc, 60, 0.6, 0.6, 0.6, 0.25);
-                        world.spawnParticle(Particle.END_ROD, dropLoc, 30, 0.5, 0.5, 0.5, 0.15);
-                        world.playSound(dropLoc, Sound.BLOCK_ANVIL_USE, 1.0f, 1.0f);
+                        // Divine transformation
+                        world.spawnParticle(Particle.TOTEM_OF_UNDYING, dropLoc, 80, 0.8, 0.8, 0.8, 0.3);
+                        world.spawnParticle(Particle.END_ROD, dropLoc, 50, 0.6, 0.6, 0.6, 0.2);
+                        world.spawnParticle(Particle.GLOW, dropLoc, 30, 0.5, 0.5, 0.5, 0.1);
+
+                        // Mystical sounds
+                        world.playSound(dropLoc, Sound.ENTITY_ENDER_DRAGON_GROWL, 0.5f, 1.8f);
+                        world.playSound(dropLoc, Sound.BLOCK_BEACON_ACTIVATE, 0.8f, 1.3f);
                     }
                     case 2 -> {
-                        // Success sound and sparkles
-                        world.spawnParticle(Particle.FIREWORK, dropLoc, 40, 0.7, 0.7, 0.7, 0.2);
+                        // Create and drop the legendary item
+                        ItemStack armoredElytra = createArmoredElytra(process.getElytra(), process.getChestplate());
+                        world.dropItem(dropLoc, armoredElytra);
+
+                        // Legendary reveal
+                        world.spawnParticle(Particle.END_ROD, dropLoc, 60, 0.8, 0.8, 0.8, 0.25);
+                        world.spawnParticle(Particle.WAX_ON, dropLoc, 40, 0.6, 0.6, 0.6, 0.1);
+                        world.spawnParticle(Particle.ENCHANT, dropLoc, 30, 0.7, 0.7, 0.7, 2);
+
+                        // Victory fanfare
                         world.playSound(dropLoc, Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
+                        world.playSound(dropLoc, Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.5f);
+                        world.playSound(dropLoc, Sound.BLOCK_BELL_USE, 1.0f, 1.2f);
                     }
                     case 3 -> {
-                        // Final ambient effect
-                        world.spawnParticle(Particle.ENCHANT, dropLoc, 20, 0.5, 0.5, 0.5, 2);
-                        world.playSound(dropLoc, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.7f, 1.2f);
+                        // Lingering aura - showing it's special
+                        world.spawnParticle(Particle.END_ROD, dropLoc, 25, 0.5, 0.5, 0.5, 0.08);
+                        world.spawnParticle(Particle.GLOW, dropLoc, 20, 0.4, 0.4, 0.4, 0.05);
+                        world.spawnParticle(Particle.ENCHANT, dropLoc, 15, 0.6, 0.6, 0.6, 1.5);
+
+                        world.playSound(dropLoc, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.8f, 1.3f);
+                        world.playSound(dropLoc, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.6f, 1.5f);
+                    }
+                    case 4 -> {
+                        // Final whisper - ambient ending
+                        world.spawnParticle(Particle.GLOW, dropLoc, 15, 0.4, 0.4, 0.4, 0.02);
+                        world.spawnParticle(Particle.ENCHANT, dropLoc, 10, 0.5, 0.5, 0.5, 1);
+
+                        world.playSound(dropLoc, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5f, 0.8f);
                     }
                     default -> {
                         cancel();
@@ -296,17 +467,21 @@ public class ArmoredElytraManager {
 
                 stage++;
             }
-        }.runTaskTimer(plugin, 0L, 5L);
+        }.runTaskTimer(plugin, 0L, 8L);
 
-        // Notify nearby players
+        // Notify nearby players with clean message
         for (org.bukkit.entity.Player player : world.getPlayers()) {
             Location playerLoc = player.getLocation();
             if (playerLoc != null && playerLoc.distance(dropLoc) < 50) {
                 player.sendMessage("");
-                player.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "⚒ " +
-                        ChatColor.YELLOW + "An Armored Elytra has been forged!");
-                player.sendMessage(ChatColor.GRAY + "The fusion is complete!");
+                player.sendMessage(ChatColor.LIGHT_PURPLE + "" + ChatColor.BOLD + "⚔ LEGENDARY CRAFT " +
+                        ChatColor.GOLD + ChatColor.BOLD + "COMPLETE" + ChatColor.LIGHT_PURPLE + ChatColor.BOLD + " ⚔");
+                player.sendMessage(ChatColor.GRAY + "An " + ChatColor.GOLD + "Armored Elytra" +
+                        ChatColor.GRAY + " has been forged nearby!");
                 player.sendMessage("");
+
+                // Extra sound for nearby players
+                player.playSound(playerLoc, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.0f);
             }
         }
 

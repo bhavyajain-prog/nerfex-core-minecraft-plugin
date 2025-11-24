@@ -16,6 +16,11 @@ commands:
     usage: /givearmoredelytra [player]
     permission: nerfexcore.give.armored_elytra
     aliases: [giveae, armorelytra]
+  giverecipebook:
+    description: Give the Nerfex Codex (Recipe Book) to a player
+    usage: /giverecipebook [player]
+    permission: nerfexcore.give.recipebook
+    aliases: [givebook, codex]
 
 permissions:
   nerfexcore.reload:
@@ -23,4 +28,7 @@ permissions:
     default: op
   nerfexcore.give.armored_elytra:
     description: Allows giving Armored Elytra items
+    default: op
+  nerfexcore.give.recipebook:
+    description: Allows giving the Nerfex Codex (Recipe Book)
     default: op
