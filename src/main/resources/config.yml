@@ -1,0 +1,84 @@
+# NerfexCore Tab Menu Configuration
+
+tab:
+  # Update interval in ticks (60 ticks = 3 seconds)
+  update-interval: 60
+
+  # Tab header (supports multiple lines)
+  header:
+    - "&8&m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    - ""
+    - "&b&l%animation% &f&lWELCOME TO THE SERVER &b&l%animation%"
+    - ""
+    - "&7Players Online: &b%online%"
+    - ""
+
+  # Tab footer (supports multiple lines)
+  footer:
+    - ""
+    - "&7Ping: &b%ping%ms &8| &7TPS: &b%tps%"
+    - ""
+    - "&8&m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+  # Player name format in tab list
+  player-format:
+    enabled: true
+    # Available placeholders: %player%, %ping%, %world%
+    format: "&7[%ping%ms] &f%player%"
+
+  # Animations for header/footer (optional)
+  animations:
+    enabled: true
+    frames:
+      - "&b✦"
+      - "&3✦"
+      - "&b✦"
+      - "&f✦"
+
+# Custom Join/Quit Messages
+messages:
+  join:
+    enabled: true
+    # Available placeholders: %player%, %online%, %max%
+    format: "&8[&a+&8] &b%player% &7joined &8(&b%online%&7/&b%max%&8)"
+    first-join:
+      enabled: true
+      format: "&8[&a★&8] &6Welcome &b%player% &6to &fNerfex World! &e✨"
+
+  quit:
+    enabled: true
+    # Available placeholders: %player%, %online%, %max%
+    format: "&8[&c-&8] &b%player% &7left &8(&b%online%&7/&b%max%&8)"
+
+# Starter Kit Configuration
+starter-kit:
+  # Enable or disable starter kit for new players
+  enabled: true
+
+  # Items given to first-time players
+  items:
+    - WOODEN_PICKAXE:1
+    - WOODEN_AXE:1
+    - WOODEN_SHOVEL:1
+    - WOODEN_HOE:1
+    - WOODEN_SWORD:1
+    - BREAD:3
+
+  # Welcome message when receiving starter kit
+  message:
+    enabled: true
+    text: "&a&l[STARTER KIT] &7You received basic tools and food to begin your adventure!"
+
+# Armored Elytra Configuration
+armored-elytra:
+  # Enable or disable the armored elytra feature
+  enabled: true
+
+  # Forging time in ticks (20 ticks = 1 second, 24000 ticks = 1 Minecraft day)
+  forging-time-ticks: 100
+
+  # Inventory hints
+  hints:
+    enabled: true
+    # Cooldown between hints in milliseconds (600000 = 10 minutes)
+    cooldown: 600000

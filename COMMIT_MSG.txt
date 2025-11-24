@@ -1,0 +1,58 @@
+feat: Initial NerfexCore plugin with armored elytra and custom tab menu
+
+Implemented Minecraft 1.21+ plugin with Java 21 featuring:
+
+## Core Features
+- Custom animated tab menu with live server stats (TPS, ping, player count)
+- Armored Elytra crafting system using smithing tables
+- Starter kit system for new players
+- Custom join/quit messages with placeholders
+
+## Armored Elytra System
+- Physical crafting: Drop elytra + netherite chestplate + diamond block on smithing table
+- Time-based forging with configurable duration (default 5 seconds)
+- Golden ratio spiral particle animations during forging
+- 4-stage completion animation with sound effects
+- Persistent state storage for crash recovery (forging_data.yml)
+- Smart recipe hints with 5-minute cooldown
+- Validation to prevent using already-crafted armored elytra in recipes
+- Result combines enchantments, adds netherite armor stats, permanent Curse of Vanishing
+
+## Tab Menu System
+- Scheduled updates with configurable interval (default 60 ticks)
+- Animated placeholders with frame cycling
+- Reflection-based TPS/ping retrieval for live stats
+- Supports: %player%, %ping%, %online%, %max%, %world%, %tps%, %animation%
+
+## Technical Implementation
+- Manager pattern for separation of concerns (TabManager, ArmoredElytraManager)
+- Event-driven architecture with optimized listeners
+- Lambda suppliers for efficient logging
+- Null-safe operations throughout
+- Proper task cancellation with default cases in switch statements
+- Early exit optimizations (e.g., skip checks if < 3 items near smithing table)
+
+## Minecraft 1.21 API Migration
+- Updated to Java 21 and Spigot API 1.21-R0.1-SNAPSHOT
+- Fixed particle system for 1.21.10+ compatibility:
+  - ENCHANTMENT_TABLE → ENCHANT
+  - FIREWORKS_SPARK → FIREWORK
+  - TOTEM → TOTEM_OF_UNDYING
+  - EXPLOSION_EMITTER → EXPLOSION (avoids Color requirement)
+  - Removed FLASH particle (requires Color in 1.21.10+)
+- Updated AttributeModifier to use NamespacedKey and EquipmentSlotGroup
+- Maven Surefire plugin configured to suppress sun.misc.Unsafe warnings
+
+## Configuration
+- Comprehensive config.yml with detailed comments
+- Toggle features: armored-elytra, starter-kit, animations, hints
+- Customizable forging time, cooldowns, messages, tab format
+- Animation frames and placeholder support
+
+## Files Structure
+- Managers: ArmoredElytraManager, TabManager
+- Listeners: SmithingTableListener, ArmoredElytraHintListener, PlayerListener
+- Commands: GiveArmoredElytraCommand, TabMenuCommand
+- Documentation: .github/copilot-instructions.md, OPTIMIZATION_GUIDE.md
+
+Version: 1.1.10

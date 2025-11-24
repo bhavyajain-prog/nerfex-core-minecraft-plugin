@@ -1,0 +1,26 @@
+name: NerfexCore
+version: "${project.version}"
+main: com.nerfex.NerfexCore
+api-version: "1.21"
+author: Nerfex
+description: A beautiful custom tab menu plugin for Minecraft
+
+commands:
+  tabmenu:
+    description: Reload the tab menu configuration
+    usage: /tabmenu reload
+    permission: nerfexcore.reload
+    aliases: [tab, tm]
+  givearmoredelytra:
+    description: Give an Armored Elytra to a player
+    usage: /givearmoredelytra [player]
+    permission: nerfexcore.give.armored_elytra
+    aliases: [giveae, armorelytra]
+
+permissions:
+  nerfexcore.reload:
+    description: Allows reloading the tab menu configuration
+    default: op
+  nerfexcore.give.armored_elytra:
+    description: Allows giving Armored Elytra items
+    default: op
