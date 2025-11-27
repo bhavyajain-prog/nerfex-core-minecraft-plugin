@@ -32,74 +32,44 @@ public class RecipeBookManager {
             meta.setAuthor(ChatColor.DARK_PURPLE + "Ancient Smiths");
             meta.setGeneration(BookMeta.Generation.ORIGINAL);
 
-            // Page 1: Introduction
+            // Page 1: Cover
             meta.addPage(
-                    "   " + ChatColor.LIGHT_PURPLE + "" + ChatColor.BOLD + "NERFEX CODEX\n\n" +
-                            ChatColor.DARK_GRAY + "Guarded by the " + ChatColor.GOLD + "Ancient Smiths" +
-                            ChatColor.DARK_GRAY + ", this tome reveals secrets of item fusion and arcane forging.");
+                    """
 
-            // Page 2: Table of Contents
-            meta.addPage(
-                    "  " + ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "TABLE OF CONTENTS\n" +
-                            ChatColor.DARK_GRAY + "=====================\n" +
-                            ChatColor.BLACK + "I. " + ChatColor.LIGHT_PURPLE + "" + ChatColor.BOLD + "Armored Elytra");
 
-            // Page 3: Armored Elytra - Overview
+
+                            """ + ChatColor.LIGHT_PURPLE + "" + ChatColor.BOLD + "NERFEX\n" +
+                            "  " + ChatColor.LIGHT_PURPLE + "" + ChatColor.BOLD + "CODEX\n\n" +
+                            ChatColor.DARK_GRAY + "   Ancient Smiths\n\n\n" +
+                            ChatColor.GRAY + "" + ChatColor.ITALIC + "   Legendary Items\n" +
+                            ChatColor.GRAY + "" + ChatColor.ITALIC + "   & Recipes");
+
+            // Page 2: Armored Elytra
             long forgingTimeTicks = plugin.getConfig().getLong("armored-elytra.forging-time-ticks", 100);
             int forgingTimeSeconds = (int) (forgingTimeTicks / 20);
 
             meta.addPage(
-                    ChatColor.LIGHT_PURPLE + "" + ChatColor.BOLD + "ARMORED ELYTRA\n" +
-                            ChatColor.BLACK + "" + ChatColor.BOLD + "━━━━━━━━━━━━━━━\n\n" +
-                            ChatColor.DARK_GRAY + "" + ChatColor.ITALIC + "\"Where freedom meets fortress\"\n\n" +
-                            ChatColor.BLACK + "" + ChatColor.BOLD + "Required Items:\n" +
-                            ChatColor.DARK_BLUE + "• " + ChatColor.BLACK + "Elytra\n" +
-                            ChatColor.DARK_BLUE + "• " + ChatColor.BLACK + "Netherite Chestplate\n" +
-                            ChatColor.DARK_BLUE + "• " + ChatColor.BLACK + "Diamond Block\n\n" +
-                            ChatColor.BLACK + "" + ChatColor.BOLD + "Location:\n" +
-                            ChatColor.BLACK + "Smithing Table\n\n" +
-                            ChatColor.DARK_RED + "" + ChatColor.BOLD + "Forging Time:\n" +
-                            ChatColor.BLACK + forgingTimeSeconds + " seconds");
+                    ChatColor.LIGHT_PURPLE + "" + ChatColor.BOLD + "Armored Elytra\n\n" +
+                            ChatColor.BLACK + "Materials:\n" +
+                            ChatColor.DARK_GRAY + "→ Elytra\n" +
+                            ChatColor.DARK_GRAY + "→ Netherite Chestplate\n" +
+                            ChatColor.DARK_GRAY + "→ Diamond Block\n\n" +
+                            ChatColor.BLACK + "Method:\n" +
+                            ChatColor.DARK_GRAY + "Drop all items on a Smithing Table\n\n" +
+                            ChatColor.BLACK + "Time: " + ChatColor.DARK_GRAY + forgingTimeSeconds + "s\n\n" +
+                            ChatColor.DARK_GREEN + "Stats:\n" +
+                            ChatColor.DARK_GRAY + "+8 Armor\n" +
+                            ChatColor.DARK_GRAY + "+3 Toughness\n" +
+                            ChatColor.DARK_GRAY + "+1 Knockback Resist");
 
-            // Page 4: Armored Elytra - Crafting Process
+            // Page 3: Notes
             meta.addPage(
-                    ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "FORGING PROCESS\n" +
-                            ChatColor.BLACK + "" + ChatColor.BOLD + "━━━━━━━━━━━━━━━\n\n" +
-                            ChatColor.BLACK + "" + ChatColor.BOLD + "Step 1:\n" +
-                            ChatColor.DARK_GRAY + "Locate a Smithing Table\n\n" +
-                            ChatColor.BLACK + "" + ChatColor.BOLD + "Step 2:\n" +
-                            ChatColor.DARK_GRAY + "Drop all 3 items near the table (within 1 block)\n\n" +
-                            ChatColor.BLACK + "" + ChatColor.BOLD + "Step 3:\n" +
-                            ChatColor.DARK_GRAY + "Wait for the forging animation to complete\n\n" +
-                            ChatColor.BLACK + "" + ChatColor.BOLD + "Step 4:\n" +
-                            ChatColor.DARK_GRAY + "Collect your Armored Elytra!");
-
-            // Page 5: Armored Elytra - Properties
-            meta.addPage(
-                    ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "PROPERTIES\n" +
-                            ChatColor.BLACK + "" + ChatColor.BOLD + "━━━━━━━━━━━━━━━\n\n" +
-                            ChatColor.DARK_GREEN + "" + ChatColor.BOLD + "Abilities:\n" +
-                            ChatColor.DARK_GRAY + "• Flight capability\n" +
-                            ChatColor.DARK_GRAY + "• +8 Armor points\n" +
-                            ChatColor.DARK_GRAY + "• +3 Armor Toughness\n" +
-                            ChatColor.DARK_GRAY + "• +1 Knockback Resist\n" +
-                            ChatColor.DARK_GRAY + "• Combined enchants\n\n" +
-                            ChatColor.DARK_RED + "" + ChatColor.BOLD + "Permanent Curses:\n" +
-                            ChatColor.DARK_GRAY + "• Curse of Vanishing\n" +
-                            ChatColor.DARK_GRAY + "• Cannot add enchants\n" +
-                            ChatColor.DARK_GRAY + "• Fusion is permanent");
-
-            // Page 6: Future Content
-            meta.addPage(
-                    ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "MORE TO COME\n" +
-                            ChatColor.BLACK + "" + ChatColor.BOLD + "━━━━━━━━━━━━━━━\n\n" +
-                            ChatColor.DARK_GRAY + "" + ChatColor.ITALIC
-                            + "The Ancient Smiths continue their research...\n\n" +
-                            ChatColor.BLACK + "Future additions:\n\n" +
-                            ChatColor.DARK_BLUE + "• " + ChatColor.DARK_GRAY + "New legendary items\n" +
-                            ChatColor.DARK_BLUE + "• " + ChatColor.DARK_GRAY + "Advanced recipes\n" +
-                            ChatColor.DARK_BLUE + "• " + ChatColor.DARK_GRAY + "Special crafting mechanics\n\n" +
-                            ChatColor.GRAY + "" + ChatColor.ITALIC + "Stay tuned for updates!");
+                    ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "Notes\n\n" +
+                            ChatColor.BLACK + "• " + ChatColor.DARK_GRAY + "Retains flight\n" +
+                            ChatColor.BLACK + "• " + ChatColor.DARK_GRAY + "Merges enchantments\n" +
+                            ChatColor.BLACK + "• " + ChatColor.DARK_GRAY + "Permanent fusion\n" +
+                            ChatColor.BLACK + "• " + ChatColor.DARK_GRAY + "Curse of Vanishing\n\n\n" +
+                            ChatColor.GRAY + "" + ChatColor.ITALIC + "More recipes coming soon...");
 
             book.setItemMeta(meta);
         }

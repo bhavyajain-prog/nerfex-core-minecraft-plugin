@@ -53,7 +53,7 @@ messages:
 # Starter Kit Configuration
 starter-kit:
   # Enable or disable starter kit for new players
-  enabled: true
+  enabled: false
 
   # Items given to first-time players
   items:
@@ -66,7 +66,7 @@ starter-kit:
 
   # Welcome message when receiving starter kit
   message:
-    enabled: true
+    enabled: false
     text: "&a&l[STARTER KIT] &7You received basic tools and food to begin your adventure!"
 
 # Armored Elytra Configuration
